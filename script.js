@@ -1,4 +1,4 @@
-/* =====================================
+=====================================
    THE BODY: THE GAME
    Sistema principal
 ===================================== */
@@ -14,8 +14,7 @@ canvas.height = 450;
 
 // PERSONAGEM
 const spriteSheet = new Image();
-// Dica: renomeie o arquivo para algo simples, ex: "assets/sprites.png
-spriteSheet.src =
+spriteSheet.src
     "assets/Folhas de sprites de estudante pixel art.png";
 const player = {
     x: 100,
@@ -63,8 +62,8 @@ function abrirSelecao() {
     menu.style.display = "none";
     selecao.style.display = "flex";
 }
-function escolherPersonagem('elise') {
-    personagemEscolhido = elise;
+function escolherPersonagem(nome) {
+    personagemEscolhido = nome;
     selecao.style.display = "none";
     iniciarJogo();
 }
@@ -170,4 +169,3 @@ function loop() {
     desenharCenario();
     desenharPersonagem();
     requestAnimationFrame(loop);
-}
