@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <main class="game-container">
+    <main class="game-container" id="menu">
         <div class="background-overlay"></div>
         <section class="menu">
             <p class="edition">UMA EXPERIÊNCIA INTERATIVA</p>
@@ -17,7 +17,8 @@
                 <button class="play-button" onclick="iniciarJogo()">
                     JOGAR
                 </button>
-                <button class="settings-button" onclick="alert('Configurações em breve!')">
+                <button class="settings-button"
+                    onclick="alert('Configurações em breve!')">
                     CONFIGURAÇÕES
                 </button>
             </div>
@@ -26,7 +27,10 @@
             </p>
         </section>
     </main>
+    <section id="game" style="display:none;">
+        <h2>THE BODY</h2>
+        <canvas id="gameCanvas"></canvas>
+    </section>
     <script src="script.js"></script>
 </body>
 </html>
-<canvas id="gamecanvas"></canvas>
