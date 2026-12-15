@@ -1,0 +1,478 @@
+/* =====================================
+   THE BODY: THE GAME
+   Visual identity: Pixel Mystery
+   ===================================== */
+
+/* FONTES */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Cormorant+Garamond:wght@400;500;600;700&display=swap');
+
+/* PALETA OFICIAL */
+:root {
+    --black: #100D16;
+    --dark: #19101D;
+    --wine: #351321;
+    --burgundy: #752B43;
+    --pink: #D65A9E;
+    --light-pink: #E8B8D4;
+    --white: #F8EDF4;
+    --gray: #A99AA6;
+
+    --pixel-font: 'Press Start 2P', cursive;
+    --gothic-font: 'Cormorant Garamond', serif;
+}
+
+/* CONFIGURAÇÃO GERAL */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--gothic-font);
+    overflow-x: hidden;
+}
+
+/* FUNDO DO JOGO */
+.game-container {
+    position: relative;
+    min-height: 100vh;
+    width: 100%;
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            circle at 50% 45%,
+            rgba(117, 43, 67, 0.25),
+            transparent 55%
+        ),
+        linear-gradient(
+            135deg,
+            var(--black),
+            var(--wine),
+            var(--black)
+        );
+}
+
+/* TEXTURA RETRÔ */
+.game-container::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.12;
+
+    background-image:
+        linear-gradient(
+            rgba(255,255,255,0.08) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(255,255,255,0.08) 1px,
+            transparent 1px
+        );
+
+    background-size: 4px 4px;
+}
+
+/* TELAS */
+.screen {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+}
+
+/* LOGO */
+.game-logo {
+    font-family: var(--pixel-font);
+    color: var(--light-pink);
+    text-align: center;
+    font-size: clamp(24px, 5vw, 52px);
+    letter-spacing: 4px;
+
+    text-shadow:
+        3px 3px 0 var(--burgundy),
+        0 0 18px rgba(214, 90, 158, 0.6);
+
+    animation: logoGlow 3s infinite alternate;
+}
+
+.game-subtitle {
+    margin-top: 18px;
+    color: var(--pink);
+    font-family: var(--pixel-font);
+    font-size: 10px;
+    letter-spacing: 5px;
+}
+
+/* BOTÕES */
+.game-button {
+    position: relative;
+    padding: 16px 30px;
+    margin: 10px;
+    min-width: 220px;
+
+    border: 2px solid var(--pink);
+    background: var(--wine);
+    color: var(--light-pink);
+
+    font-family: var(--pixel-font);
+    font-size: 10px;
+
+    cursor: pointer;
+    transition: 0.25s ease;
+    box-shadow: 4px 4px 0 #08060A;
+}
+
+.game-button:hover {
+    background: var(--pink);
+    color: var(--black);
+    transform: translateY(-4px);
+    box-shadow: 4px 7px 0 #08060A;
+}
+
+.game-button:active {
+    transform: translateY(2px);
+    box-shadow: 1px 1px 0 #08060A;
+}
+
+/* MENU PRINCIPAL */
+.main-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    text-align: center;
+}
+
+/* SELEÇÃO DE PERSONAGENS */
+.character-selection {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+    gap: 25px;
+    margin-top: 35px;
+}
+
+.character-card {
+    width: min(260px, 85vw);
+    padding: 15px;
+
+    background: rgba(25, 16, 29, 0.92);
+    border: 2px solid var(--burgundy);
+    text-align: center;
+
+    transition: 0.3s ease;
+}
+
+.character-card:hover {
+    border-color: var(--pink);
+    transform: translateY(-8px);
+    box-shadow: 0 0 25px rgba(214, 90, 158, 0.25);
+}
+
+.character-image {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    image-rendering: auto;
+}
+
+.character-name {
+    margin: 15px 0;
+    color: var(--light-pink);
+    font-family: var(--pixel-font);
+    font-size: 13px;
+}
+
+.character-description {
+    color: var(--gray);
+    font-size: 19px;
+}
+
+/* ÁREA DE JOGO */
+.game-screen {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    background: var(--black);
+}
+
+.game-world {
+    position: relative;
+    width: 100%;
+    min-height: 500px;
+    overflow: hidden;
+
+    background:
+        linear-gradient(
+            to bottom,
+            rgba(16, 13, 22, 0.15),
+            rgba(16, 13, 22, 0.8)
+        ),
+        var(--level-background, linear-gradient(135deg, #241324, #100D16));
+
+    background-size: cover;
+    background-position: center;
+}
+
+/* HUD - PONTUAÇÃO E VIDAS */
+.game-hud {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    right: 15px;
+    z-index: 5;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    padding: 15px;
+    background: rgba(16, 13, 22, 0.9);
+    border: 2px solid var(--burgundy);
+}
+
+.hud-item {
+    font-family: var(--pixel-font);
+    font-size: 10px;
+    color: var(--light-pink);
+}
+
+.hud-score {
+    color: var(--pink);
+}
+
+.hud-lives {
+    color: #F06C9B;
+    letter-spacing: 4px;
+}
+
+/* OBJETOS COLECIONÁVEIS */
+.collectible {
+    image-rendering: pixelated;
+    transition: transform 0.2s ease;
+}
+
+.collectible:hover {
+    transform: scale(1.2);
+}
+
+/* CAIXAS DE DIÁLOGO */
+.dialogue-box {
+    position: absolute;
+    bottom: 25px;
+    left: 5%;
+    width: 90%;
+    z-index: 6;
+
+    padding: 22px;
+    background: rgba(25, 16, 29, 0.97);
+    border: 3px solid var(--pink);
+
+    box-shadow: 0 0 20px rgba(214, 90, 158, 0.2);
+}
+
+.dialogue-name {
+    color: var(--pink);
+    font-family: var(--pixel-font);
+    font-size: 11px;
+    margin-bottom: 12px;
+}
+
+.dialogue-text {
+    color: var(--white);
+    font-size: 22px;
+    line-height: 1.5;
+}
+
+/* CARTAS */
+.letter-card {
+    max-width: 420px;
+    padding: 25px;
+
+    background: #E8B8D4;
+    color: #25111D;
+
+    border: 5px solid var(--burgundy);
+    box-shadow: 0 0 30px rgba(214, 90, 158, 0.3);
+}
+
+.letter-title {
+    font-family: var(--pixel-font);
+    font-size: 12px;
+    margin-bottom: 20px;
+}
+
+.letter-content {
+    font-size: 21px;
+    line-height: 1.6;
+}
+
+/* BAÚS */
+.treasure-chest {
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.treasure-chest:hover {
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 12px var(--pink));
+}
+
+/* CHECKPOINT */
+.checkpoint {
+    filter: drop-shadow(0 0 10px var(--pink));
+    animation: checkpointPulse 2s infinite;
+}
+
+/* CONCLUSÃO DA FASE */
+.level-complete {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 25px;
+
+    background: rgba(16, 13, 22, 0.96);
+}
+
+.level-complete h1 {
+    color: var(--pink);
+    font-family: var(--pixel-font);
+    font-size: clamp(18px, 4vw, 30px);
+    margin-bottom: 30px;
+}
+
+.level-results {
+    color: var(--light-pink);
+    font-size: 22px;
+    line-height: 2;
+}
+
+/* GAME OVER */
+.game-over {
+    background: rgba(16, 13, 22, 0.98);
+    text-align: center;
+}
+
+.game-over h1 {
+    color: #D65A9E;
+    font-family: var(--pixel-font);
+    font-size: 26px;
+}
+
+/* MENU DE PAUSA */
+.pause-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: rgba(0, 0, 0, 0.85);
+}
+
+.pause-content {
+    padding: 35px;
+    background: var(--dark);
+    border: 2px solid var(--pink);
+    text-align: center;
+}
+
+/* ANIMAÇÕES */
+@keyframes logoGlow {
+    from {
+        text-shadow: 3px 3px 0 var(--burgundy),
+        0 0 8px rgba(214, 90, 158, 0.2);
+    }
+
+    to {
+        text-shadow: 3px 3px 0 var(--burgundy),
+        0 0 25px rgba(214, 90, 158, 0.8);
+    }
+}
+
+@keyframes checkpointPulse {
+    0%, 100% {
+        opacity: 0.7;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.08);
+    }
+}
+
+/* RESPONSIVIDADE */
+@media (max-width: 600px) {
+    .game-button {
+        width: 90%;
+        font-size: 9px;
+    }
+
+    .character-selection {
+        gap: 15px;
+    }
+
+    .character-card {
+        width: 90%;
+        max-width: 300px;
+    }
+
+    .game-hud {
+        padding: 10px;
+    }
+
+    .hud-item {
+        font-size: 8px;
+    }
+
+    .dialogue-text {
+        font-size: 18px;
+    }
+
+    .game-world {
+        min-height: 100vh;
+    }
+}
+
+/* ACESSIBILIDADE */
+button:focus-visible {
+    outline: 3px solid var(--light-pink);
+    outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
