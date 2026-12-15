@@ -1,31 +1,69 @@
-// =================================
-// THE BODY: THE GAME
-// Sistema de personagens
-// =================================
+/* =====================================
+   THE BODY: THE GAME
+   Sistema principal
+===================================== */
+// ELEMENTOS DO JOGO
+const menu = document.getElementById("menu");
+const game = document.getElementById("game");
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
+// TAMANHO DA TELA
 canvas.width = 800;
 canvas.height = 450;
+// PERSONAGEM
 const spriteSheet = new Image();
-spriteSheet.src = "assets/Folhas de sprites de estudante pixel art.png";
+spriteSheet.src =
+    "assets/Folhas de sprites de estudante pixel art.png";
 const player = {
     x: 100,
-    y: 300,
+    y: 320,
     width: 48,
     height: 64,
-    speed: 3,
+    speed: 4,
     frame: 0,
-    direction: "right",
-    moving: false
+    moving: false,
+    direction: "right"
 };
+// CONTROLES
 const keys = {};
+let jogoIniciado = false;
+let imagemCarregada = false;
+let animationFrame = 0;
+// REGISTRO DAS TECLAS
 window.addEventListener("keydown", (event) => {
     keys[event.key.toLowerCase()] = true;
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "]
+        .includes(event.key.toLowerCase())) {
+        event.preventDefault();
+    }
 });
 window.addEventListener("keyup", (event) => {
     keys[event.key.toLowerCase()] = false;
 });
-function update() {
+
+// CARREGAMENTO DA IMAGEM
+spriteSheet.onload = () => {
+    imagemCarregada = true;
+    console.log("Spritesheet carregada!");
+};
+spriteSheet.onerror = () => {
+    console.error("ERRO: não foi possível carregar a imagem.");
+};
+// BOTÃO JOGAR
+function iniciarJogo() {
+    if (!imagemCarregada) {
+        console.log("Aguardando carregar a personagem...");
+        return;
+    }
+    menu.style.display = "none";
+    game.style.display = "block";
+    jogoIniciado = true;
+    player.x = 100;
+    player.y = 320;
+    loop();
+}
+// MOVIMENTAÇÃO
+function atualizarPersonagem() {
     player.moving = false;
     if (keys["arrowright"] || keys["d"]) {
         player.x += player.speed;
@@ -45,20 +83,43 @@ function update() {
         player.y += player.speed;
         player.moving = true;
     }
-    player.x = Math.max(0, Math.min(canvas.width - player.width, player.x));
-    player.y = Math.max(0, Math.min(canvas.height - player.height, player.y));
-    if (player.moving) {
+    // LIMITES DA TELA
+    player.x = Math.max(
+        0,
+        Math.min(canvas.width - player.width, player.x)
+    );
+    player.y = Math.max(
+        0,
+        Math.min(canvas.height - player.height, player.y)
+    );
+    // ANIMAÇÃO
+    animationFrame++;
+    if (player.moving && animationFrame % 8 === 0) {
         player.frame = (player.frame + 1) % 4;
-    } else {
+    }
+    if (!player.moving) {
         player.frame = 0;
     }
 }
-function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    // Fundo provisório
-    ctx.fillStyle = "#17101d";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    if (spriteSheet.complete && spriteSheet.naturalWidth > 0) {
+// DESENHAR PERSONAGEM
+function desenharPersonagem() {
+    if (!imagemCarregada) return;
+    ctx.save();
+    if (player.direction === "left") {
+        ctx.translate(player.x + player.width, player.y);
+        ctx.scale(-1, 1);
+        ctx.drawImage(
+            spriteSheet,
+            player.frame * 48,
+            0,
+            48,
+            64,
+            0,
+            0,
+            player.width,
+            player.height
+        );
+    } else {
         ctx.drawImage(
             spriteSheet,
             player.frame * 48,
@@ -71,25 +132,23 @@ function draw() {
             player.height
         );
     }
-    requestAnimationFrame(gameLoop);
+    ctx.restore();
 }
-function gameLoop() {
-    update();
-    draw();
+// DESENHAR CENÁRIO
+function desenharCenario() {
+    ctx.fillStyle = "#17101d";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // Chão provisório
+    ctx.fillStyle = "#38243b";
+    ctx.fillRect(0, 390, canvas.width, 60);
+    ctx.fillStyle = "#d65b91";
+    ctx.fillRect(0, 390, canvas.width, 3);
 }
-spriteSheet.onload = () => {
-    gameLoop();
-};
-spriteSheet.onerror = () => {
-    console.error("Não foi possível carregar a spritesheet.");
-};
-const startButton = document.getElementById("startButton");
-if (startButton) {
-    startButton.addEventListener("click", () => {
-        const menu = document.getElementById("menu");
-        const game = document.getElementById("game");
-        if (menu) menu.style.display = "none";
-        if (game) game.style.display = "block";
-        console.log("The Body começou!");
-    });
+// LOOP PRINCIPAL
+function loop() {
+    if (!jogoIniciado) return;
+    atualizarPersonagem();
+    desenharCenario();
+    desenharPersonagem();
+    requestAnimationFrame(loop);
 }
