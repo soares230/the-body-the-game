@@ -14,18 +14,23 @@ canvas.height = 450;
 
 // PERSONAGEM
 const spriteSheet = new Image();
-// Dica: renomeie o arquivo para algo simples, ex: assets/sprites.png
-spriteSheet.src =
-    "assets/Folhas de sprites de estudante pixel art.png";
+// Spritesheet: 7 quadros de 180x310 (1 parada + 6 de caminhada)
+spriteSheet.src = "sprites.png";
+
+const FRAME_LARGURA = 180;
+const FRAME_ALTURA = 310;
 const player = {
     x: 100,
-    y: 320,
-    width: 48,
-    height: 64,
+    y: 280,
+    width: 70,
+    height: 120,
     speed: 4,
     frame: 0,
     moving: false,
-    direction: "right"
+    direction: "right",
+    altura: 0,        // altura do pulo (0 = no chão)
+    velPulo: 0,
+    pulando: false
 };
 // CONTROLES
 const keys = {};
@@ -78,7 +83,10 @@ function iniciarJogo() {
     game.style.display = "flex";
     jogoIniciado = true;
     player.x = 100;
-    player.y = 320;
+    player.y = 280;
+    player.altura = 0;
+    player.velPulo = 0;
+    player.pulando = false;
     loop();
 }
 // MOVIMENTAÇÃO
@@ -102,6 +110,24 @@ function atualizarPersonagem() {
         player.y += player.speed;
         player.moving = true;
     }
+    // PULO (só a Elise pula) - barra de espaço
+
+    if (keys[" "] && personagemEscolhido === "elise" && !player.pulando) {
+        player.pulando = true;
+        player.velPulo = 11;
+    }
+
+    if (player.pulando) {
+        player.altura += player.velPulo;
+        player.velPulo -= 0.7;
+
+        if (player.altura <= 0) {
+            player.altura = 0;
+            player.velPulo = 0;
+            player.pulando = false;
+        }
+    }
+
     // LIMITES DA TELA
     player.x = Math.max(
         0,
@@ -113,46 +139,67 @@ function atualizarPersonagem() {
     );
     // ANIMAÇÃO
     animationFrame++;
-    if (player.moving && animationFrame % 8 === 0) {
-        player.frame = (player.frame + 1) % 4;
+    if (player.moving && animationFrame % 6 === 0) {
+        player.frame = (player.frame + 1) % 6;
     }
     if (!player.moving) {
         player.frame = 0;
     }
 }
 // DESENHAR PERSONAGEM
+
 function desenharPersonagem() {
+
     if (!imagemCarregada) return;
+
+    ctx.imageSmoothingEnabled = false;
+
+    // quadro 0 = parada, quadros 1 a 6 = caminhando, 3 = no ar
+    let quadro = player.moving ? player.frame + 1 : 0;
+    if (player.pulando) quadro = 3;
+
+    const yDesenho = player.y - player.altura;
+
+    // sombra no chão
+    ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+    ctx.beginPath();
+    ctx.ellipse(
+        player.x + player.width / 2,
+        player.y + player.height - 2,
+        player.width * 0.4 * (1 - player.altura / 300),
+        6,
+        0, 0, Math.PI * 2
+    );
+    ctx.fill();
+
     ctx.save();
+
     if (player.direction === "left") {
-        ctx.translate(player.x + player.width, player.y);
+        ctx.translate(player.x + player.width, yDesenho);
         ctx.scale(-1, 1);
+
         ctx.drawImage(
             spriteSheet,
-            player.frame * 48,
-            0,
-            48,
-            64,
-            0,
-            0,
-            player.width,
-            player.height
+            quadro * FRAME_LARGURA, 0,
+            FRAME_LARGURA, FRAME_ALTURA,
+            0, 0,
+            player.width, player.height
         );
+
     } else {
+
         ctx.drawImage(
             spriteSheet,
-            player.frame * 48,
-            0,
-            48,
-            64,
-            player.x,
-            player.y,
-            player.width,
-            player.height
+            quadro * FRAME_LARGURA, 0,
+            FRAME_LARGURA, FRAME_ALTURA,
+            player.x, yDesenho,
+            player.width, player.height
         );
     }
+
     ctx.restore();
 }
+
 // DESENHAR CENÁRIO
 function desenharCenario() {
     ctx.fillStyle = "#17101d";
