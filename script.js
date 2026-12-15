@@ -1,4 +1,4 @@
-=====================================
+/* =====================================
    THE BODY: THE GAME
    Sistema principal
 ===================================== */
@@ -14,7 +14,8 @@ canvas.height = 450;
 
 // PERSONAGEM
 const spriteSheet = new Image();
-spriteSheet.src
+// Dica: renomeie o arquivo para algo simples, ex: assets/sprites.png
+spriteSheet.src =
     "assets/Folhas de sprites de estudante pixel art.png";
 const player = {
     x: 100,
@@ -169,3 +170,4 @@ function loop() {
     desenharCenario();
     desenharPersonagem();
     requestAnimationFrame(loop);
+}
