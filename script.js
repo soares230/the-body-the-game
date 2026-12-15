@@ -4,14 +4,17 @@
 ===================================== */
 // ELEMENTOS DO JOGO
 const menu = document.getElementById("menu");
+const selecao = document.getElementById("selecao");
 const game = document.getElementById("game");
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 // TAMANHO DA TELA
 canvas.width = 800;
 canvas.height = 450;
+
 // PERSONAGEM
 const spriteSheet = new Image();
+// Dica: renomeie o arquivo para algo simples, ex: "assets/sprites.png
 spriteSheet.src =
     "assets/Folhas de sprites de estudante pixel art.png";
 const player = {
@@ -28,6 +31,8 @@ const player = {
 const keys = {};
 let jogoIniciado = false;
 let imagemCarregada = false;
+let iniciarQuandoCarregar = false;
+let personagemEscolhido = null;
 let animationFrame = 0;
 // REGISTRO DAS TECLAS
 window.addEventListener("keydown", (event) => {
@@ -40,23 +45,37 @@ window.addEventListener("keydown", (event) => {
 window.addEventListener("keyup", (event) => {
     keys[event.key.toLowerCase()] = false;
 });
-
 // CARREGAMENTO DA IMAGEM
 spriteSheet.onload = () => {
     imagemCarregada = true;
     console.log("Spritesheet carregada!");
+    // Se o jogador já escolheu a personagem antes de carregar, começa agora
+    if (iniciarQuandoCarregar) {
+        iniciarQuandoCarregar = false;
+        iniciarJogo();
+    }
 };
 spriteSheet.onerror = () => {
     console.error("ERRO: não foi possível carregar a imagem.");
 };
-// BOTÃO JOGAR
+// TELAS
+function abrirSelecao() {
+    menu.style.display = "none";
+    selecao.style.display = "flex";
+}
+function escolherPersonagem('elise') {
+    personagemEscolhido = elise;
+    selecao.style.display = "none";
+    iniciarJogo();
+}
+// INICIAR O JOGO
 function iniciarJogo() {
     if (!imagemCarregada) {
         console.log("Aguardando carregar a personagem...");
+        iniciarQuandoCarregar = true;
         return;
     }
-    menu.style.display = "none";
-    game.style.display = "block";
+    game.style.display = "flex";
     jogoIniciado = true;
     player.x = 100;
     player.y = 320;
