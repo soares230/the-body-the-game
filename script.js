@@ -83,3 +83,13 @@ spriteSheet.onload = () => {
 spriteSheet.onerror = () => {
     console.error("Não foi possível carregar a spritesheet.");
 };
+const startButton = document.getElementById("startButton");
+if (startButton) {
+    startButton.addEventListener("click", () => {
+        const menu = document.getElementById("menu");
+        const game = document.getElementById("game");
+        if (menu) menu.style.display = "none";
+        if (game) game.style.display = "block";
+        console.log("The Body começou!");
+    });
+}
