@@ -14,7 +14,7 @@
             <h1>THE BODY</h1>
             <p class="subtitle">O JOGO</p>
             <div class="menu-buttons">
-                <button class="play-button" onclick="iniciarJogo()">
+                <button class="play-button" onclick="abrirSelecao()">
                     JOGAR
                 </button>
                 <button class="settings-button"
@@ -27,6 +27,15 @@
             </p>
         </section>
     </main>
+    <section id="selecao" style="display:none;">
+        <h2>ESCOLHA SUA PERSONAGEM</h2>
+        <button onclick="escolherPersonagem('elise')">
+            ELISE
+        </button>
+        <button onclick="escolherPersonagem('anya')">
+            ANYA
+        </button>
+    </section>
     <section id="game" style="display:none;">
         <h2>THE BODY</h2>
         <canvas id="gameCanvas"></canvas>
