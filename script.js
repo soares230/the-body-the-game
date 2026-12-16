@@ -1,220 +1,170 @@
-/* =====================================
-   THE BODY: THE GAME
-   Sistema principal
-===================================== */
-// ELEMENTOS DO JOGO
-const menu = document.getElementById("menu");
-const selecao = document.getElementById("selecao");
-const game = document.getElementById("game");
-const canvas = document.getElementById("gameCanvas");
-const ctx = canvas.getContext("2d");
-// TAMANHO DA TELA
-canvas.width = 800;
-canvas.height = 450;
-
-// PERSONAGEM
-const spriteSheet = new Image();
-// Spritesheet: 7 quadros de 180x310 (1 parada + 6 de caminhada)
-spriteSheet.src = "sprites.png";
-
-const FRAME_LARGURA = 180;
-const FRAME_ALTURA = 310;
-const player = {
-    x: 100,
-    y: 280,
-    width: 70,
-    height: 120,
-    speed: 4,
-    frame: 0,
-    moving: false,
-    direction: "right",
-    altura: 0,        // altura do pulo (0 = no chão)
-    velPulo: 0,
-    pulando: false
-};
-// CONTROLES
-const keys = {};
-let jogoIniciado = false;
-let imagemCarregada = false;
-let iniciarQuandoCarregar = false;
-let personagemEscolhido = null;
-let animationFrame = 0;
-// REGISTRO DAS TECLAS
-window.addEventListener("keydown", (event) => {
-    keys[event.key.toLowerCase()] = true;
-    if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "]
-        .includes(event.key.toLowerCase())) {
-        event.preventDefault();
-    }
-});
-window.addEventListener("keyup", (event) => {
-    keys[event.key.toLowerCase()] = false;
-});
-// CARREGAMENTO DA IMAGEM
-spriteSheet.onload = () => {
-    imagemCarregada = true;
-    console.log("Spritesheet carregada!");
-    // Se o jogador já escolheu a personagem antes de carregar, começa agora
-    if (iniciarQuandoCarregar) {
-        iniciarQuandoCarregar = false;
-        iniciarJogo();
-    }
-};
-spriteSheet.onerror = () => {
-    console.error("ERRO: não foi possível carregar a imagem.");
-};
-// TELAS
-function abrirSelecao() {
-    menu.style.display = "none";
-    selecao.style.display = "flex";
+// ==========================================
+// THE BODY: THE GAME
+// Configuração do Supabase
+// =========================================
+const SUPABASE_URL = "https://hgxgexyqmfnfpdqrrlos.supabase.co";
+const SUPABASE_KEY = "sb_publishable_mmvKddj9fs-MQmR7R24KFg_m6ON3rN0";
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+// ==========================================
+// CONTROLE DAS TELAS
+// ==========================================
+function esconderTelas() {
+    document.getElementById("inicio").style.display = "none";
+    document.getElementById("login").style.display = "none";
+    document.getElementById("cadastro").style.display = "none";
 }
-function escolherPersonagem(nome) {
-    personagemEscolhido = nome;
-    selecao.style.display = "none";
-    iniciarJogo();
+function abrirLogin() {
+    esconderTelas();
+    document.getElementById("login").style.display = "flex";
 }
-// INICIAR O JOGO
-function iniciarJogo() {
-    if (!imagemCarregada) {
-        console.log("Aguardando carregar a personagem...");
-        iniciarQuandoCarregar = true;
+function abrirCadastro() {
+    esconderTelas();
+    document.getElementById("cadastro").style.display = "flex";
+}
+function voltarInicio() {
+    esconderTelas();
+    document.getElementById("inicio").style.display = "flex";
+}
+function mostrarSobre() {
+    alert("THE BODY: THE GAME — Uma história. Muitos segredos.");
+}
+// ==========================================
+// MENSAGENS
+// ==========================================
+function mostrarMensagemCadastro(texto, tipo) {
+    const mensagem = document.getElementById("mensagemCadastro");
+
+    mensagem.className = "mensagem";
+    mensagem.textContent = texto;
+    mensagem.classList.add(tipo);
+}
+// ==========================================
+// GARANTIR PERFIL DO JOGADOR
+// ==========================================
+async function garantirPerfil(usuario) {
+    const nome =
+        usuario.user_metadata?.nome_exibicao || "Jogador";
+    const { error } = await supabaseClient
+        .from("jogadores")
+        .upsert(
+            {
+                id: usuario.id,
+                nome_exibicao: nome
+            },
+            {
+                onConflict: "id"
+            }
+        );
+    if (error) {
+        console.error("Erro ao salvar perfil:", error);
+        throw error;
+    }
+}
+// ==========================================
+// CADASTRO DE CONTA
+// ==========================================
+async function fazerCadastro() {
+    const nome = document.getElementById("nomeCadastro").value.trim();
+    const email = document.getElementById("emailCadastro").value.trim();
+    const senha = document.getElementById("senhaCadastro").value;
+    const confirmar = document.getElementById("confirmarSenha").value;
+    if (!nome || !email || !senha || !confirmar) {
+        mostrarMensagemCadastro("Preencha todos os campos.", "erro");
         return;
     }
-    game.style.display = "flex";
-    jogoIniciado = true;
-    player.x = 100;
-    player.y = 280;
-    player.altura = 0;
-    player.velPulo = 0;
-    player.pulando = false;
-    loop();
-}
-// MOVIMENTAÇÃO
-function atualizarPersonagem() {
-    player.moving = false;
-    if (keys["arrowright"] || keys["d"]) {
-        player.x += player.speed;
-        player.direction = "right";
-        player.moving = true;
+    if (!email.includes("@") || !email.includes(".")) {
+        mostrarMensagemCadastro("Digite um e-mail válido.", "erro");
+        return;
     }
-    if (keys["arrowleft"] || keys["a"]) {
-        player.x -= player.speed;
-        player.direction = "left";
-        player.moving = true;
+    if (senha.length < 8) {
+        mostrarMensagemCadastro(
+            "A senha precisa ter pelo menos 8 caracteres.",
+            "erro"
+        );
+        return;
     }
-    if (keys["arrowup"] || keys["w"]) {
-        player.y -= player.speed;
-        player.moving = true;
+    if (senha !== confirmar) {
+        mostrarMensagemCadastro("As senhas não são iguais.", "erro");
+        return;
     }
-    if (keys["arrowdown"] || keys["s"]) {
-        player.y += player.speed;
-        player.moving = true;
-    }
-    // PULO (só a Elise pula) - barra de espaço
-
-    if (keys[" "] && personagemEscolhido === "elise" && !player.pulando) {
-        player.pulando = true;
-        player.velPulo = 11;
-    }
-
-    if (player.pulando) {
-        player.altura += player.velPulo;
-        player.velPulo -= 0.7;
-
-        if (player.altura <= 0) {
-            player.altura = 0;
-            player.velPulo = 0;
-            player.pulando = false;
+    mostrarMensagemCadastro("Criando sua conta...", "sucesso");
+    const { data, error } = await supabaseClient.auth.signUp({
+        email: email,
+        password: senha,
+        options: {
+            data: {
+                nome_exibicao: nome
+            }
         }
+    });
+    if (error) {
+        mostrarMensagemCadastro(error.message, "erro");
+        return;
     }
-
-    // LIMITES DA TELA
-    player.x = Math.max(
-        0,
-        Math.min(canvas.width - player.width, player.x)
-    );
-    player.y = Math.max(
-        0,
-        Math.min(canvas.height - player.height, player.y)
-    );
-    // ANIMAÇÃO
-    animationFrame++;
-    if (player.moving && animationFrame % 6 === 0) {
-        player.frame = (player.frame + 1) % 6;
-    }
-    if (!player.moving) {
-        player.frame = 0;
-    }
-}
-// DESENHAR PERSONAGEM
-
-function desenharPersonagem() {
-
-    if (!imagemCarregada) return;
-
-    ctx.imageSmoothingEnabled = false;
-
-    // quadro 0 = parada, quadros 1 a 6 = caminhando, 3 = no ar
-    let quadro = player.moving ? player.frame + 1 : 0;
-    if (player.pulando) quadro = 3;
-
-    const yDesenho = player.y - player.altura;
-
-    // sombra no chão
-    ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
-    ctx.beginPath();
-    ctx.ellipse(
-        player.x + player.width / 2,
-        player.y + player.height - 2,
-        player.width * 0.4 * (1 - player.altura / 300),
-        6,
-        0, 0, Math.PI * 2
-    );
-    ctx.fill();
-
-    ctx.save();
-
-    if (player.direction === "left") {
-        ctx.translate(player.x + player.width, yDesenho);
-        ctx.scale(-1, 1);
-
-        ctx.drawImage(
-            spriteSheet,
-            quadro * FRAME_LARGURA, 0,
-            FRAME_LARGURA, FRAME_ALTURA,
-            0, 0,
-            player.width, player.height
-        );
-
+    if (data.session && data.user) {
+        try {
+            await garantirPerfil(data.user);
+            mostrarMensagemCadastro(
+                "Conta criada com sucesso! Você já pode entrar.",
+                "sucesso"
+            );
+        } catch (erro) {
+            mostrarMensagemCadastro(
+                "Sua conta foi criada, mas houve um problema ao salvar seu perfil. Entre novamente.",
+                "erro"
+            );
+        }
     } else {
-
-        ctx.drawImage(
-            spriteSheet,
-            quadro * FRAME_LARGURA, 0,
-            FRAME_LARGURA, FRAME_ALTURA,
-            player.x, yDesenho,
-            player.width, player.height
+        mostrarMensagemCadastro(
+            "Conta criada! Confira seu e-mail para confirmar o cadastro. Depois, faça login.",
+            "sucesso"
         );
     }
+}
+// ==========================================
+// LOGIN
+// ==========================================
+async function fazerLogin() {
+    const email = document.getElementById("emailLogin").value.trim();
+    const senha = document.getElementById("senhaLogin").value;
+    if (!email || !senha) {
+        alert("Preencha seu e-mail e sua senha.");
+        return;
+    }
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: senha
+    });
+    if (error) {
+        alert("Não foi possível entrar: " + error.message);
+        return;
+    }
+    try {
+        await garantirPerfil(data.user);
+        alert("Login realizado com sucesso! Bem-vindo ao THE BODY.");
+        voltarInicio();
+    } catch (erro) {
+        alert("Você entrou, mas houve um problema ao carregar seu perfil.");
+    }
+}
+// ==========================================
+// MOSTRAR E ESCONDER SENHA
+// ==========================================
+function alternarSenha(id, botao) {
+    const campo = document.getElementById(id);
 
-    ctx.restore();
+    if (campo.type === "password") {
+        campo.type = "text";
+        botao.textContent = "🙈";
+    } else {
+        campo.type = "password";
+        botao.textContent = "👁️";
+    }
 }
-
-// DESENHAR CENÁRIO
-function desenharCenario() {
-    ctx.fillStyle = "#17101d";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    // Chão provisório
-    ctx.fillStyle = "#38243b";
-    ctx.fillRect(0, 390, canvas.width, 60);
-    ctx.fillStyle = "#d65b91";
-    ctx.fillRect(0, 390, canvas.width, 3);
-}
-// LOOP PRINCIPAL
-function loop() {
-    if (!jogoIniciado) return;
-    atualizarPersonagem();
-    desenharCenario();
-    desenharPersonagem();
-    requestAnimationFrame(loop);
-}
+// ==========================================
+// TESTE DE CONEXÃO
+// ==========================================
+console.log("Supabase carregado:", !!supabaseClient);
