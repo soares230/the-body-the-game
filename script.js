@@ -1,9 +1,10 @@
 // ==========================================
-// THE BODY: THE GAME
-// Configuração do Supabase
-// =========================================
+ // THE BODY: THE GAME
+ // SUPABASE
+ // ==========================================
 const SUPABASE_URL = "https://hgxgexyqmfnfpdqrrlos.supabase.co";
 const SUPABASE_KEY = "sb_publishable_mmvKddj9fs-MQmR7R24KFg_m6ON3rN0";
+const SITE_URL = "https://soares230.github.io/the-body-the-game/";
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
@@ -36,13 +37,12 @@ function mostrarSobre() {
 // ==========================================
 function mostrarMensagemCadastro(texto, tipo) {
     const mensagem = document.getElementById("mensagemCadastro");
-
     mensagem.className = "mensagem";
     mensagem.textContent = texto;
     mensagem.classList.add(tipo);
 }
 // ==========================================
-// GARANTIR PERFIL DO JOGADOR
+// PERFIL DO JOGADOR
 // ==========================================
 async function garantirPerfil(usuario) {
     const nome =
@@ -64,7 +64,7 @@ async function garantirPerfil(usuario) {
     }
 }
 // ==========================================
-// CADASTRO DE CONTA
+// CADASTRO
 // ==========================================
 async function fazerCadastro() {
     const nome = document.getElementById("nomeCadastro").value.trim();
@@ -95,6 +95,7 @@ async function fazerCadastro() {
         email: email,
         password: senha,
         options: {
+            emailRedirectTo: SITE_URL,
             data: {
                 nome_exibicao: nome
             }
@@ -113,13 +114,13 @@ async function fazerCadastro() {
             );
         } catch (erro) {
             mostrarMensagemCadastro(
-                "Sua conta foi criada, mas houve um problema ao salvar seu perfil. Entre novamente.",
+                "Conta criada, mas houve um problema ao salvar seu perfil.",
                 "erro"
             );
         }
     } else {
         mostrarMensagemCadastro(
-            "Conta criada! Confira seu e-mail para confirmar o cadastro. Depois, faça login.",
+            "Conta criada! Confira seu e-mail para confirmar o cadastro.",
             "sucesso"
         );
     }
@@ -155,7 +156,6 @@ async function fazerLogin() {
 // ==========================================
 function alternarSenha(id, botao) {
     const campo = document.getElementById(id);
-
     if (campo.type === "password") {
         campo.type = "text";
         botao.textContent = "🙈";
