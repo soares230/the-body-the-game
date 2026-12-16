@@ -1,203 +1,166 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&display=swap');
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
-html, body {
-    width: 100%;
-    min-height: 100%;
-}
 body {
-    font-family: 'Cinzel', serif;
-    background: #19030c;
-    color: #f4d6e3;
-    overflow: hidden;
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at center, #421426 0%, #240d18 45%, #10070d 100%);
+    color: #f8e8ef;
+    font-family: Georgia, serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow-x: hidden;
 }
-/* FUNDO PRINCIPAL */
-.game-container {
-    position: relative;
+#inicio {
     width: 100%;
     min-height: 100vh;
-    min-height: 100dvh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: hidden;
-    background:
-        radial-gradient(
-            ellipse at 50% 45%,
-            #70213e 0%,
-            #491126 30%,
-            #290817 65%,
-            #100309 100%
-        );
-}
-/* SOMBRAS DO FUNDO */
-.background-overlay {
-    position: absolute;
-    inset: 0;
-    background:
-        radial-gradient(
-            ellipse at center,
-            transparent 15%,
-            rgba(0, 0, 0, 0.25) 55%,
-            rgba(0, 0, 0, 0.85) 100%
-        );
-    pointer-events: none;
-}
-/* MENU CENTRALIZADO */
-.menu {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    padding: 25px;
+    padding: 30px 20px;
     display: flex;
     flex-direction: column;
-    align-items: center;
     justify-content: center;
+    align-items: center;
     text-align: center;
-    animation: aparecer 1.5s ease;
 }
-/* FRASE SUPERIOR */
-.edition {
-    color: #d58aa9;
-    font-size: 10px;
-    letter-spacing: 5px;
-    margin-bottom: 22px;
-    opacity: 0.85;
-}
-/* TÍTULO */
 h1 {
-    color: #f0bfd2;
-    font-size: clamp(42px, 9vw, 85px);
-    font-weight: 500;
-    letter-spacing: clamp(5px, 2vw, 15px);
-    text-shadow:
-        0 0 10px rgba(211, 83, 135, 0.7),
-        0 0 35px rgba(153, 31, 83, 0.6),
-        0 5px 20px #000;
-}
-/* SUBTÍTULO */
-.subtitle {
-    color: #c77a9c;
-    font-size: 16px;
+    font-size: clamp(3rem, 12vw, 6rem);
     letter-spacing: 12px;
-    margin-top: 5px;
-    margin-left: 12px;
+    color: #f3c1d5;
+    text-shadow: 0 0 25px #b83268;
 }
-/* BOTÕES */
-.menu-buttons {
+.subtitulo {
+    color: #d65b8d;
+    letter-spacing: 9px;
+    font-size: 14px;
+    margin-top: 12px;
+}
+.descricao {
+    color: #d7b5c2;
+    font-size: 15px;
+    margin: 45px 0 35px;
+}
+.menu {
+    width: min(100%, 320px);
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 17px;
-    margin-top: 55px;
+    gap: 16px;
 }
-.play-button,
-.settings-button {
-    width: 260px;
-    padding: 16px;
-    background: rgba(30, 4, 17, 0.45)
-    border: 1px solid #a94b70;
-    color: #edc2d4;
-    font-family: 'Cinzel', serif;
+button {
+    min-height: 52px;
+    padding: 14px;
+    background: #681b36;
+    border: 1px solid #c44b79;
+    border-radius: 4px;
+    color: white;
     font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 4px;
-    cursor: pointer;
-    transition: all 0.35s ease;
-}
-/* EFEITO ROSA */
-.play-button:hover,
-.settings-button:hover,
-.play-button:focus-visible,
-.settings-button:focus-visible {
-    background: #d77ba8;
-    color: #210817;
-    border-color: #f0b1cf;
-    box-shadow:
-        0 0 15px rgba(215, 123, 168, 0.8),
-        0 0 40px rgba(215, 123, 168, 0.4);
-    transform: translateY(-3px);
-}
-/* QUANDO CLICAR */
-.play-button:active,
-.settings-button:active {
-    background: #f0a3c9;
-    transform: scale(0.96);
-}
-/* RODAPÉ */
-.footer {
-    margin-top: 65px;
-    color: #b87994;
-    font-size: 10px;
     letter-spacing: 3px;
-    opacity: 0.8;
-}
-/* ANIMAÇÃO */
-@keyframes aparecer {
-    from {
-        opacity: 0;
-        transform: translateY(25px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-/* CELULARES */
-@media (max-width: 480px) {
-    .edition {
-        font-size: 8px;
-        letter-spacing: 3px;
-    }
-    h1 {
-        letter-spacing: 5px;
-    }
-    .subtitle {
-        font-size: 13px;
-    }
-    .play-button,
-    .settings-button {
-        width: 230px;
-    }
-    .footer {
-        font-size: 9px;
-        letter-spacing: 2px;
-    }
-}
-/* TELA DE SELEÇÃO E JOGO */
-#selecao,
-#game {
-    width: 100%;
-    min-height: 100dvh;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 20px;
-    background: radial-gradient(ellipse at 50% 45%, #491126 0%, #100309 100%);
-    color: #f0bfd2;
-}
-#selecao button {
-    width: 260px;
-    padding: 16px;
-    background: rgba(30, 4, 17, 0.45);
-    border: 1px solid #a94b70;
-    color: #edc2d4;
-    font-family: 'Cinzel', serif;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 4px;
     cursor: pointer;
-    transition: all 0.35s ease;
+    transition: 0.3s;
 }
-#selecao button:hover {
-    background: #d77ba8;
-    color: #210817;
+button:hover {
+    background: #a52c59;
+    box-shadow: 0 0 20px #b83268;
+    transform: scale(1.03);
 }
-#gameCanvas {
-    max-width: 100%;
-    border: 1px solid #a94b70;
-    image-rendering: pixelated;
+button:focus-visible {
+    outline: 2px solid #f3c1d5;
+    outline-offset: 4px;
+}
+.rodape {
+    margin-top: 65px;
+    color: #986779;
+    font-size: 10px;
+    letter-spacing: 4px;
+}
+@media (max-width: 600px) {
+    h1 {
+        letter-spacing: 6px;
+    }
+    .descricao {
+        max-width: 280px;
+        line-height: 1.7;
+    }
+    button {
+        width: 100%;
+        min-height: 56px;
+    }
+}
+/* TELA DE LOGIN */
+.tela-login {
+    width: min(90%, 350px);
+    margin: 30px auto;
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    background: rgba(20, 5, 13, 0.85);
+    border: 1px solid #a52c59;
+    box-shadow: 0 0 25px rgba(184, 50, 104, 0.25);
+}
+.tela-login h2 {
+    color: #f3c1d5;
+    font-size: 22px;
+    letter-spacing: 4px;
+    margin-bottom: 15px;
+}
+.tela-login input {
+    width: 100%;
+    padding: 15px;
+    background: #1b0b13;
+    border: 1px solid #81314f;
+    color: white;
+    font-size: 14px;
+    outline: none;
+}
+.tela-login input:focus {
+    border-color: #f3c1d5;
+    box-shadow: 0 0 10px #b83268;
+}
+.tela-login input::placeholder {
+    color: #b58a9b;
+}
+.campo-senha {
+    display: flex;
+    align-items: center;
+    position: relative;
+    width: 100%;
+}
+.campo-senha input {
+    padding-right: 48px;
+}
+.campo-senha .olho {
+    position: absolute;
+    right: 5px;
+    width: 42px;
+    min-height: 42px;
+    padding: 5px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    font-size: 19px;
+    letter-spacing: 0;
+}
+.campo-senha .olho:hover {
+    background: transparent;
+    box-shadow: none;
+    transform: scale(1.1);
+}
+.mensagem {
+    width: 100%;
+    min-height: 20px;
+    font-size: 12px;
+    text-align: center;
+    letter-spacing: 1px;
+    color: #e9a1bd;
+    line-height: 1.6;
+}
+.mensagem.erro {
+    color: #ff7b9c;
+    text-shadow: 0 0 8px #a52c59;
+}
+.mensagem.sucesso {
+    color: #e9c1d2;
+    text-shadow: 0 0 8px #d65b8d;
 }
