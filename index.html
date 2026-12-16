@@ -3,43 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>THE BODY | O Jogo</title>
+    <meta name="theme-color" content="#160B12">
+    <title>THE BODY | THE GAME</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <main class="game-container" id="menu">
-        <div class="background-overlay"></div>
-        <section class="menu">
-            <p class="edition">UMA EXPERIÊNCIA INTERATIVA</p>
-            <h1>THE BODY</h1>
-            <p class="subtitle">O JOGO</p>
-            <div class="menu-buttons">
-                <button class="play-button" onclick="abrirSelecao()">
-                    JOGAR
-                </button>
-                <button class="settings-button"
-                    onclick="alert('Configurações em breve!')">
-                    CONFIGURAÇÕES
-                </button>
-            </div>
-            <p class="footer">
-                Uma história além da verdade.
-            </p>
-        </section>
+    <!-- MENU INICIAL -->
+    <main id="inicio">
+        <h1>THE BODY</h1>
+        <p class="subtitulo">THE GAME</p>
+        <p class="descricao">
+            Algumas histórias nunca deveriam ser descobertas.
+        </p>
+        <nav class="menu">
+            <button onclick="abrirLogin()">ENTRAR</button>
+            <button onclick="abrirCadastro()">CRIAR CONTA</button>
+            <button onclick="mostrarSobre()">SOBRE O JOGO</button>
+        </nav>
+        <p class="rodape">UMA HISTÓRIA. MUITOS SEGREDOS.</p>
     </main>
-    <section id="selecao" style="display:none;">
-        <h2>ESCOLHA SUA PERSONAGEM</h2>
-        <button onclick="escolherPersonagem('elise')">
-            ELISE
-        </button>
-        <button onclick="escolherPersonagem('anya')">
-            ANYA
-        </button>
+    <!-- TELA DE LOGIN -->
+    <section id="login" class="tela-login" style="display: none;">
+        <h2>ACESSAR CONTA</h2>
+        <input type="email" id="emailLogin" placeholder="Seu e-mail">
+       <div class="campo-senha">
+    <input type="password" id="senhaLogin" placeholder="Sua senha">
+    <button type="button" onclick="alternarSenha('senhaLogin', this)">MOSTRAR</button>
+</div>
+        <button onclick="fazerLogin()">ENTRAR</button>
+        <button onclick="voltarInicio()">VOLTAR</button>
     </section>
-    <section id="game" style="display:none;">
-        <h2>THE BODY</h2>
-        <canvas id="gameCanvas"></canvas>
+    <!-- TELA DE CADASTRO -->
+    <section id="cadastro" class="tela-login" style="display: none;">
+        <h2>CRIAR CONTA</h2>
+        <input type="text" id="nomeCadastro" placeholder="Seu nome">
+        <input type="email" id="emailCadastro" placeholder="Seu e-mail">
+        <div class="campo-senha">
+    <input type="password" id="senhaCadastro" placeholder="Crie uma senha">
+    <button type="button" class="olho" onclick="alternarSenha('senhaCadastro', this)">👁</button>
+</div>
+<div class="campo-senha">
+    <input type="password" id="confirmarSenha" placeholder="Confirme sua senha">
+    <button type="button" class="olho" onclick="alternarSenha('confirmarSenha', this)">👁</button>
+</div>
+       <p id="mensagemCadastro" class="mensagem"></p>
+<button onclick="fazerCadastro()">CRIAR CONTA</button>
+        <button onclick="voltarInicio()">VOLTAR</button>
     </section>
+   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="script.js"></script>
 </body>
 </html>
